@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contract & Payment Monitoring System | NWSDB – Regional Office</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-light: #133b6e;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #ccfbf1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --grey: #475569;
+      --grey-bg: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --sidebar-w: 248px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --navy: #071930;
+      --navy-light: #12315a;
+      --green-bg: rgba(21, 128, 61, 0.22);
+      --blue-bg: rgba(29, 78, 216, 0.22);
+      --amber-bg: rgba(180, 83, 9, 0.22);
+      --orange-bg: rgba(194, 65, 12, 0.22);
+      --red-bg: rgba(185, 28, 28, 0.25);
+      --purple-bg: rgba(109, 40, 217, 0.22);
+      --grey-bg: rgba(100, 116, 139, 0.25);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--navy);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      transition: width 0.22s ease, transform 0.22s ease;
+    }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .sidebar-footer-text { display: none; }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      min-height: 68px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 8px; background: linear-gradient(135deg, var(--teal), #0284c7);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 11px; letter-spacing: 0.4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .brand-text h1 { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand-text p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .nav-list { list-style: none; padding: 12px 10px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; margin-bottom: 4px;
+      border-radius: 8px; cursor: pointer;
+      color: #cbd5e1; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .nav-item:hover { background: var(--navy-light); color: #fff; }
+    .nav-item.active { background: var(--teal); color: #fff; }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto; background: #ef4444; color: #fff;
+      font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+    .sidebar-footer {
+      padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 11px; color: #94a3b8;
+    }
+    .mode-pill {
+      display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; background: rgba(13,148,136,0.22); color: #5eead4;
+    }
+
+    .main-area {
+      flex: 1; margin-left: var(--sidebar-w);
+      display: flex; flex-direction: column;
+      min-width: 0; transition: margin-left 0.22s ease;
+    }
+    .main-area.expanded { margin-left: 68px; }
+
+    .topbar {
+      height: 64px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-title h2 { font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-title p { font-size: 11.5px; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    .meta-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted); white-space: nowrap;
+    }
+    .role-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--teal-soft); color: var(--teal-dark);
+    }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-alt); }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    .content { padding: 20px; flex: 1; max-width: 1600px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-light); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { opacity: 0.92; }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .card-header {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .card-subtitle { font-size: 11.5px; color: var(--text-muted); }
+    .card-body { padding: 16px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+      border-left: 4px solid var(--teal);
+    }
+    .kpi-card.navy { border-left-color: #0b2545; }
+    .kpi-card.blue { border-left-color: #2563eb; }
+    .kpi-card.amber { border-left-color: #d97706; }
+    .kpi-card.red { border-left-color: #dc2626; }
+    .kpi-card.purple { border-left-color: #7c3aed; }
+    .kpi-card.green { border-left-color: #16a34a; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.35px; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    .status-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-pill-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .stat-pill-card:hover { border-color: var(--teal); }
+    .stat-pill-card .num { font-size: 20px; font-weight: 800; }
+
+    .budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; }
+    .budget-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .budget-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .budget-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .budget-code { font-size: 15px; font-weight: 800; color: var(--navy); }
+    [data-theme="dark"] .budget-code { color: #93c5fd; }
+    .budget-row { display: flex; justify-content: space-between; font-size: 12px; margin: 3px 0; }
+    .budget-row span:first-child { color: var(--text-muted); }
+    .budget-row span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .prog-wrap { width: 100%; height: 8px; background: var(--grey-bg); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .prog-bar { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .prog-green { background: #16a34a; }
+    .prog-blue { background: #2563eb; }
+    .prog-amber { background: #d97706; }
+    .prog-orange { background: #ea580c; }
+    .prog-red { background: #dc2626; }
+    .prog-teal { background: var(--teal); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .chart-box { min-height: 210px; width: 100%; display: flex; align-items: center; justify-content: center; }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-orange { background: var(--orange-bg); color: var(--orange); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-grey { background: var(--grey-bg); color: var(--grey); }
+
+    .table-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: var(--navy); color: #fff; text-align: left;
+      padding: 10px 12px; font-weight: 600; white-space: nowrap;
+      position: sticky; top: 0; cursor: pointer; user-select: none;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:nth-child(even) { background: var(--surface-alt); }
+    tbody tr:hover { background: rgba(13, 148, 136, 0.08); }
+    tbody td { padding: 9px 12px; vertical-align: middle; }
+    tbody tr.row-overdue { background: var(--red-bg) !important; }
+    .text-right { text-align: right; font-variant-numeric: tabular-nums; }
+    .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--text); }
+    label .req { color: var(--red); }
+    input, select, textarea {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--surface); color: var(--text); font-size: 13px; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 2px rgba(13,148,136,0.2); }
+    textarea { min-height: 64px; resize: vertical; }
+    .form-section-title {
+      font-size: 12px; font-weight: 700; color: var(--teal-dark);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 8px 0 6px; margin: 10px 0 4px;
+      border-bottom: 1px solid var(--border); grid-column: 1 / -1;
+    }
+    [data-theme="dark"] .form-section-title { color: #5eead4; }
+
+    .breakdown-box {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; grid-column: 1 / -1;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px;
+    }
+    .bd-item span { display: block; font-size: 11px; color: var(--text-muted); }
+    .bd-item strong { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 15px; border: none; background: transparent; cursor: pointer;
+      font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+      border-bottom: 2px solid transparent; transition: all 0.15s;
+    }
+    .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 12px; width: 100%; max-width: 960px;
+      max-height: 90vh; display: flex; flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid var(--border);
+    }
+    .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      display: none; align-items: center; justify-content: center; z-index: 200;
+    }
+    .loader-overlay.open { display: flex; }
+    .spinner-box {
+      background: var(--surface); padding: 18px 26px; border-radius: 10px;
+      display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); font-weight: 600;
+    }
+    .spinner {
+      width: 22px; height: 22px; border: 3px solid var(--border);
+      border-top-color: var(--teal); border-radius: 50%; animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 11px 16px; border-radius: 8px; color: #fff; font-weight: 600; font-size: 12.5px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2); min-width: 240px; max-width: 380px;
+      animation: fadeIn 0.2s ease;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #0b2545; }
+
+    .alert-item {
+      padding: 11px 14px; border-radius: 8px; margin-bottom: 8px;
+      border-left: 4px solid; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface-alt);
+    }
+    .alert-critical { border-left-color: #dc2626; background: var(--red-bg); }
+    .alert-warning { border-left-color: #d97706; background: var(--amber-bg); }
+    .alert-info { border-left-color: #2563eb; background: var(--blue-bg); }
+
+    .print-header { display: none; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .main-area, .main-area.expanded { margin-left: 0; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .hide-mobile { display: none; }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print, .toast-container, .loader-overlay, .table-toolbar, .pagination { display: none !important; }
+      .main-area { margin-left: 0 !important; }
+      .content { padding: 0; max-width: 100%; }
+      body { background: #fff !important; color: #000 !important; font-size: 11px; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
+      thead th { background: #0b2545 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-header { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #0b2545; padding-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">NWSDB</div>
+        <div class="brand-text">
+          <h1>CPBMS</h1>
+          <p>Regional Office</p>
+        </div>
+      </div>
+      <ul class="nav-list" id="navList">
+        <li class="nav-item active" data-section="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </li>
+        <li class="nav-item" data-section="contracts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span class="nav-label">Contract Data</span>
+        </li>
+        <li class="nav-item" data-section="payments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span class="nav-label">Payment Data</span>
+        </li>
+        <li class="nav-item" data-section="budget">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span class="nav-label">Budget</span>
+        </li>
+        <li class="nav-item" data-section="grn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="nav-label">GRN Data</span>
+        </li>
+        <li class="nav-item" data-section="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">Reports</span>
+        </li>
+        <li class="nav-item" data-section="alerts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="nav-label">Alerts</span>
+          <span class="nav-badge" id="alertBadge" style="display:none">0</span>
+        </li>
+        <li class="nav-item" data-section="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Settings</span>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">Last sync: <span id="lastSyncTime">--:--</span></div>
+        <div class="sidebar-footer-text"><span class="mode-pill" id="backendModeBadge">DEMO / LOCAL</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area" id="mainArea">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="toggleSidebarBtn" title="Toggle Navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-title">
+            <h2>Contract &amp; Payment Monitoring System</h2>
+            <p>National Water Supply &amp; Drainage Board – Regional Office</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="meta-pill hide-mobile" id="liveClock">--</span>
+          <span class="meta-pill">
+            <span id="currentUserEmail">Loading...</span>
+            <select id="demoRoleSwitcher" title="Switch Role in Demo Mode" style="width:auto;padding:1px 6px;font-size:11px;border-radius:999px;margin-left:2px;">
+              <option value="Administrator">Administrator</option>
+              <option value="Editor">Editor</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+          </span>
+          <button class="icon-btn" id="manualRefreshBtn" title="Refresh Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="print-header">
+          <h2 style="color:#0b2545;">National Water Supply and Drainage Board (NWSDB) – Regional Office</h2>
+          <p id="printMeta">Contract &amp; Payment Monitoring System Report</p>
+        </div>
+
+        <!-- 1. DASHBOARD -->
+        <section class="section active" id="sec-dashboard">
+          <div class="kpi-grid" id="dashKpis"></div>
+          <div class="status-strip" id="dashStatusStrip"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Budget Category Progress Overview</div>
+                <div class="card-subtitle">Click any category card to filter contracts allocated to that budget</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px">
+                <span class="badge badge-green">&lt;75% Normal</span>
+                <span class="badge badge-amber">75–90% Amber</span>
+                <span class="badge badge-orange">90–100% Orange</span>
+                <span class="badge badge-red">&gt;100% Exceeded</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="budget-grid" id="dashBudgetCards"></div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card"><div class="card-header"><span class="card-title">Budget Allocation by Category (LKR)</span></div><div class="card-body"><div class="chart-box" id="chartBudget"></div></div></div>
+            <div class="card"><div class="card-header"><span class="card-title">Contract Status Distribution</span></div><div class="card-body"><div class="chart-box" id="chartStatus"></div></div></div>
+            <div class="card"><div class="card-header"><span class="card-title">Monthly Payment Expenditure (LKR)</span></div><div class="card-body"><div class="chart-box" id="chartMonthlyPay"></div></div></div>
+            <div class="card"><div class="card-header"><span class="card-title">Revised Contract Value by Contract</span></div><div class="card-body"><div class="chart-box" id="chartOrigRev"></div></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Contract Progress Summary</div>
+                <div class="card-subtitle">Financial progress (Paid / Revised) and Time progress (Elapsed / Approved Duration) are tracked separately</div>
+              </div>
+              <input type="text" id="dashSearch" placeholder="Quick search contract or contractor..." style="width:240px" oninput="renderDashboardTable()" />
+            </div>
+            <div class="card-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Contract No.</th>
+                      <th>Contract Name</th>
+                      <th>Contractor</th>
+                      <th class="text-right">Revised Amount</th>
+                      <th class="text-right">Paid Amount</th>
+                      <th>Financial Progress</th>
+                      <th>Time Progress</th>
+                      <th>Completion Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashContractTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CONTRACT DATA -->
+        <section class="section" id="sec-contracts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Contract Registration &amp; Management</div>
+                <div class="card-subtitle">Manage awarded amounts, taxes, contingencies, time extensions &amp; contract status</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary" onclick="openContractModal()" data-role="editor">+ Add New Contract</button>
+                <button class="btn btn-outline" onclick="window.print()">Print Summary</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-toolbar">
+                <input type="text" id="cSearch" placeholder="Search Contract No., Name, Contractor..." style="max-width:280px" oninput="renderContractsTable()" />
+                <select id="cFilterStatus" style="max-width:190px" onchange="renderContractsTable()">
+                  <option value="">All Statuses</option>
+                  <option>Not Started</option><option>Ongoing</option><option>Completed</option>
+                  <option>Time Extension Granted</option><option>Overdue</option>
+                  <option>Suspended</option><option>Terminated</option>
+                </select>
+                <select id="cFilterBudget" style="max-width:170px" onchange="renderContractsTable()">
+                  <option value="">All Budget Categories</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onclick="resetContractFilters()">Reset Filters</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th onclick="sortContracts('ContractNumber')">Contract No.</th>
+                      <th onclick="sortContracts('ContractName')">Contract Name</th>
+                      <th onclick="sortContracts('ContractorName')">Contractor</th>
+                      <th class="text-right" onclick="sortContracts('TotalAwardedAmount')">Awarded Amount</th>
+                      <th class="text-right">Revised Amount</th>
+                      <th>Completion</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contractsTbody"></tbody>
+                </table>
+              </div>
+              <div class="pagination" id="contractsPagination"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PAYMENT DATA -->
+        <section class="section" id="sec-payments">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Payment Data Management</div>
+                <div class="card-subtitle">Select a contract to manage Advance Payments, IP 01–IP 25, Variation Orders &amp; Retention</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;min-width:280px">
+                <select id="payContractSelect" onchange="onSelectPaymentContract()"></select>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="paySummaryBar" class="kpi-grid" style="margin-bottom:14px"></div>
+              <div class="tabs">
+                <button class="tab-btn active" onclick="switchPayTab('adv', this)">Advance Payment</button>
+                <button class="tab-btn" onclick="switchPayTab('ipc', this)">Interim Payments (IP 01 – IP 25)</button>
+                <button class="tab-btn" onclick="switchPayTab('vo', this)">Variation Orders (VO)</button>
+                <button class="tab-btn" onclick="switchPayTab('ret', this)">Retention Releases</button>
+              </div>
+
+              <div class="tab-pane active" id="paytab-adv">
+                <div style="margin-bottom:10px;display:flex;justify-content:flex-end">
+                  <button class="btn btn-primary btn-sm" onclick="openAdvanceModal()" data-role="editor">+ Add Advance Payment</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Ref No.</th><th>Bill Received</th><th class="text-right">Amount (LKR)</th><th>Sent Accounts</th><th>Sent HO</th><th>Sent Ministry</th><th>Paid Date</th><th>Days to Process</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="advTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="tab-pane" id="paytab-ipc">
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>IP No.</th><th>Bill Received</th><th class="text-right">Amount (LKR)</th><th>Sent Accounts</th><th>Sent HO</th><th>Sent Ministry</th><th>Paid Date</th><th>Pending Days</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="ipcTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="tab-pane" id="paytab-vo">
+                <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div id="voTotalsText" style="font-size:12px;color:var(--text-muted)"></div>
+                  <button class="btn btn-primary btn-sm" onclick="openVoModal()" data-role="editor">+ Add Variation Order</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>VO No.</th><th>VO Date</th><th>Category</th><th class="text-right">Amount (LKR)</th><th>Approval Status</th><th>Approval Date</th><th>Remarks</th><th>Actions</th></tr></thead>
+                    <tbody id="voTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="tab-pane" id="paytab-ret">
+                <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div id="retTotalsText" style="font-size:12px;color:var(--text-muted)"></div>
+                  <button class="btn btn-primary btn-sm" onclick="openRetentionModal()" data-role="editor">+ Add Retention Release</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Total Retention</th><th>Release %</th><th class="text-right">Payment Amount</th><th>Due Date</th><th>Paid Date</th><th>Status</th><th>Remarks</th><th>Actions</th></tr></thead>
+                    <tbody id="retTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. BUDGET -->
+        <section class="section" id="sec-budget">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Budget Management</div>
+                <div class="card-subtitle">Track annual allocations (REH, CEDE, NRW, DITWA, ENS, ENAGEY, RECH, US) &amp; contract funding</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-outline btn-sm" onclick="openCategoryModal()" data-role="admin">+ Budget Category</button>
+                <button class="btn btn-primary btn-sm" onclick="openBudgetModal()" data-role="editor">+ Register Budget</button>
+                <button class="btn btn-navy btn-sm" onclick="openAllocationModal()" data-role="editor">+ Allocate to Contract</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="budget-grid" id="budgetSectionCards"></div>
+              <div class="table-wrap" style="margin-top:14px">
+                <table>
+                  <thead><tr><th>Financial Year</th><th>Category</th><th>Ref No.</th><th class="text-right">Total Allocated</th><th class="text-right">Additional</th><th class="text-right">Revised Budget</th><th class="text-right">Committed</th><th class="text-right">Paid</th><th class="text-right">Remaining</th><th>Utilization</th></tr></thead>
+                  <tbody id="budgetTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. GRN DATA -->
+        <section class="section" id="sec-grn">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Goods Received Note (GRN) Management</div>
+                <div class="card-subtitle">Linked to contracts with invoice tracking and processing duration monitoring</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="openGrnModal()" data-role="editor">+ Add GRN</button>
+                <button class="btn btn-outline btn-sm" onclick="window.print()">Print GRN Report</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="kpi-grid" id="grnKpis"></div>
+              <div class="table-toolbar">
+                <input type="text" id="grnSearch" placeholder="Search GRN No., Invoice No., Contract..." style="max-width:280px" oninput="renderGrnTable()" />
+                <select id="grnFilterContract" style="max-width:240px" onchange="renderGrnTable()"><option value="">All Contracts</option></select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Contract No.</th><th>GRN No.</th><th>Invoice No.</th><th>Invoice Received</th><th>GRN Date</th><th>Proc. Days</th><th class="text-right">GRN Amount (LKR)</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody id="grnTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. REPORTS -->
+        <section class="section" id="sec-reports">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Printable Reports &amp; Exports</div>
+                <div class="card-subtitle">Generate official NWSDB reports with CSV / Excel-compatible export &amp; browser PDF print</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid" style="margin-bottom:16px">
+                <div class="form-group">
+                  <label>Report Type</label>
+                  <select id="reportTypeSelect">
+                    <option value="all_contracts">All Contracts Report</option>
+                    <option value="overdue_contracts">Overdue Contracts Report</option>
+                    <option value="approaching_completion">Contracts Approaching Completion (30 Days)</option>
+                    <option value="budget_utilization">Budget Utilization Report</option>
+                    <option value="grn_summary">GRN Summary Report</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Prepared By</label>
+                  <input type="text" id="reportPreparedBy" placeholder="Engineer / Accountant Name" />
+                </div>
+                <div class="form-group" style="justify-content:flex-end;flex-direction:row;align-items:flex-end;gap:8px">
+                  <button class="btn btn-primary" onclick="generateReport()">Generate</button>
+                  <button class="btn btn-outline" onclick="exportReportCsv()">Export CSV / Excel</button>
+                  <button class="btn btn-navy" onclick="printReport()">Print / Save PDF</button>
+                </div>
+              </div>
+              <div id="reportOutput"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ALERTS -->
+        <section class="section" id="sec-alerts">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Automatic Monitoring &amp; Alert Centre</div>
+                <div class="card-subtitle">Real-time completion, overdue, payment delay &amp; budget threshold alerts</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-outline btn-sm" onclick="filterAlerts('ALL')">All</button>
+                <button class="btn btn-danger btn-sm" onclick="filterAlerts('CRITICAL')">Critical</button>
+                <button class="btn btn-outline btn-sm" onclick="filterAlerts('WARNING')">Warning</button>
+                <button class="btn btn-outline btn-sm" onclick="filterAlerts('INFO')">Info</button>
+              </div>
+            </div>
+            <div class="card-body" id="alertsList"></div>
+          </div>
+        </section>
+
+        <!-- 8. SETTINGS -->
+        <section class="section" id="sec-settings">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">System Configuration &amp; Tax Rates</span>
+              <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Reset Demo Dataset</button>
+            </div>
+            <div class="card-body">
+              <form id="settingsForm" class="form-grid" onsubmit="handleSaveSettings(event)">
+                <div class="form-group"><label>Default Contingencies (%)</label><input type="number" step="0.01" id="setContingencies" value="10" /></div>
+                <div class="form-group"><label>Default VAT (%)</label><input type="number" step="0.01" id="setVat" value="18" /></div>
+                <div class="form-group"><label>Default SSCL (%)</label><input type="number" step="0.01" id="setSscl" value="2.5" /></div>
+                <div class="form-group"><label>Payment Alert Days Threshold</label><input type="number" id="setPayAlertDays" value="14" /></div>
+                <div class="form-group"><label>GRN Alert Days Threshold</label><input type="number" id="setGrnAlertDays" value="7" /></div>
+                <div class="form-group"><label>Completion Alert Days</label><input type="number" id="setCompAlertDays" value="30" /></div>
+                <div class="form-group full" style="display:flex;justify-content:flex-end">
+                  <button type="submit" class="btn btn-primary" data-role="admin">Save Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:15px">Modal</h3>
+        <button class="icon-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="loader-overlay" id="loader"><div class="spinner-box"><div class="spinner"></div><span id="loaderMsg">Processing...</span></div></div>
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    const DEMO_KEY = 'NWSDB_CPBMS_DEMO_V1';
+    const HAS_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
+
+    let STATE = {
+      user: { email: 'ce.regional@nwsdb.gov.lk', role: 'Administrator' },
+      settings: { contingenciesRate: 10, vatRate: 18, ssclRate: 2.5, payAlertDays: 14, grnAlertDays: 7, compAlertDays: 30 },
+      contracts: [],
+      advancePayments: [],
+      interimPayments: [],
+      variationOrders: [],
+      timeExtensions: [],
+      retentionPayments: [],
+      budgetCategories: [],
+      budgetAllocations: [],
+      grns: [],
+      alerts: [],
+      sortKey: 'ContractNumber',
+      sortAsc: true,
+      page: 1,
+      pageSize: 12,
+      activeFormDirty: false,
+      lastReportRows: [],
+      lastReportHeaders: [],
+      lastReportTitle: ''
+    };
+
+    const LKR = (n) => 'Rs. ' + (parseFloat(n) || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const fmtDate = (d) => d ? String(d).slice(0, 10) : '-';
+    const diffDays = (d1, d2) => {
+      if (!d1 || !d2) return 0;
+      const a = new Date(d1 + 'T00:00:00'), b = new Date(d2 + 'T00:00:00');
+      return Math.round((b - a) / 86400000);
+    };
+    const todayIso = () => {
+      const now = new Date();
+      const tz = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Colombo' }));
+      return tz.toISOString().slice(0, 10);
+    };
+    const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+    function showLoader(msg = 'Loading data...') {
+      document.getElementById('loaderMsg').textContent = msg;
+      document.getElementById('loader').classList.add('open');
+    }
+    function hideLoader() { document.getElementById('loader').classList.remove('open'); }
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      document.getElementById('toasts').appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function createSeedData() {
+      return {
+        settings: { contingenciesRate: 10, vatRate: 18, ssclRate: 2.5, payAlertDays: 14, grnAlertDays: 7, compAlertDays: 30 },
+        budgetCategories: [
+          { CategoryID: 'BC-1', FinancialYear: '2026', CategoryCode: 'REH', TotalAllocatedBudget: 185000000, AdditionalAllocation: 15000000, RevisedBudget: 200000000, ReferenceNumber: 'BUD/26/REH', Remarks: 'Regional Estate & Headworks' },
+          { CategoryID: 'BC-2', FinancialYear: '2026', CategoryCode: 'CEDE', TotalAllocatedBudget: 120000000, AdditionalAllocation: 0, RevisedBudget: 120000000, ReferenceNumber: 'BUD/26/CEDE', Remarks: 'Civil & Electrical Dev' },
+          { CategoryID: 'BC-3', FinancialYear: '2026', CategoryCode: 'NRW', TotalAllocatedBudget: 95000000, AdditionalAllocation: 5000000, RevisedBudget: 100000000, ReferenceNumber: 'BUD/26/NRW', Remarks: 'Non-Revenue Water Reduction' },
+          { CategoryID: 'BC-4', FinancialYear: '2026', CategoryCode: 'DITWA', TotalAllocatedBudget: 60000000, AdditionalAllocation: 0, RevisedBudget: 60000000, ReferenceNumber: 'BUD/26/DITWA', Remarks: 'District Water Supply' },
+          { CategoryID: 'BC-5', FinancialYear: '2026', CategoryCode: 'ENS', TotalAllocatedBudget: 75000000, AdditionalAllocation: 0, RevisedBudget: 75000000, ReferenceNumber: 'BUD/26/ENS', Remarks: 'Environmental & Sanitation' },
+          { CategoryID: 'BC-6', FinancialYear: '2026', CategoryCode: 'ENAGEY', TotalAllocatedBudget: 50000000, AdditionalAllocation: 0, RevisedBudget: 50000000, ReferenceNumber: 'BUD/26/EN', Remarks: 'Energy Efficiency' },
+          { CategoryID: 'BC-7', FinancialYear: '2026', CategoryCode: 'RECH', TotalAllocatedBudget: 45000000, AdditionalAllocation: 0, RevisedBudget: 45000000, ReferenceNumber: 'BUD/26/RC', Remarks: 'Rehabilitation Works' },
+          { CategoryID: 'BC-8', FinancialYear: '2026', CategoryCode: 'US', TotalAllocatedBudget: 35000000, AdditionalAllocation: 0, RevisedBudget: 35000000, ReferenceNumber: 'BUD/26/US', Remarks: 'Underserved Settlements' }
+        ],
+        contracts: [
+          { ContractID: 'CNT-1', ContractNumber: 'NWSDB/RO/2025/01', ContractName: 'Biyagama Distribution Pipe Replacement Phase II', ContractorName: 'Lanka Hydraulic Eng. (Pvt) Ltd', AwardedDate: '2025-03-01', ContractPeriod: 14, ContractPeriodUnit: 'Months', OriginalCompletionDate: '2026-05-01', RevisedCompletionDate: '2026-07-30', ActualCompletionDate: '', RetentionPeriod: 12, PhysicalProgress: 78, ContractStatus: 'Time Extension Granted', InitialContractAmount: 110000000, ProvisionalSum: 10000000, ContingenciesIncluded: 'Not Include', VATIncluded: 'Not Include', SSCLIncluded: 'Not Include', TotalAwardedAmount: 162169000 },
+          { ContractID: 'CNT-2', ContractNumber: 'NWSDB/RO/2025/04', ContractName: 'Kelaniya Elevated Tower Rehabilitation', ContractorName: 'Ceylon Water Structures Ltd', AwardedDate: '2025-01-15', ContractPeriod: 12, ContractPeriodUnit: 'Months', OriginalCompletionDate: '2026-01-15', RevisedCompletionDate: '2026-01-15', ActualCompletionDate: '', RetentionPeriod: 12, PhysicalProgress: 84, ContractStatus: 'Ongoing', InitialContractAmount: 72000000, ProvisionalSum: 4000000, ContingenciesIncluded: 'Include', VATIncluded: 'Not Include', SSCLIncluded: 'Not Include', TotalAwardedAmount: 91963200 },
+          { ContractID: 'CNT-3', ContractNumber: 'NWSDB/RO/2025/09', ContractName: 'District Metering Area (DMA) Flow Valve Installation', ContractorName: 'Metro Flow Systems (Pvt) Ltd', AwardedDate: '2025-06-01', ContractPeriod: 10, ContractPeriodUnit: 'Months', OriginalCompletionDate: '2027-01-15', RevisedCompletionDate: '2027-01-15', ActualCompletionDate: '', RetentionPeriod: 12, PhysicalProgress: 52, ContractStatus: 'Ongoing', InitialContractAmount: 48000000, ProvisionalSum: 2000000, ContingenciesIncluded: 'Not Include', VATIncluded: 'Include', SSCLIncluded: 'Include', TotalAwardedAmount: 55000000 },
+          { ContractID: 'CNT-4', ContractNumber: 'NWSDB/RO/2024/19', ContractName: 'Peliyagoda Pump House Switchgear Upgrade', ContractorName: 'ElectroGrid Lanka Ltd', AwardedDate: '2024-05-10', ContractPeriod: 12, ContractPeriodUnit: 'Months', OriginalCompletionDate: '2025-05-10', RevisedCompletionDate: '2025-05-10', ActualCompletionDate: '2025-05-04', RetentionPeriod: 12, PhysicalProgress: 100, ContractStatus: 'Completed', InitialContractAmount: 36000000, ProvisionalSum: 0, ContingenciesIncluded: 'Include', VATIncluded: 'Include', SSCLIncluded: 'Include', TotalAwardedAmount: 36000000 }
+        ],
+        budgetAllocations: [
+          { AllocationID: 'BAL-1', ContractID: 'CNT-1', BudgetCategory: 'REH', AllocatedAmount: 162000000 },
+          { AllocationID: 'BAL-2', ContractID: 'CNT-2', BudgetCategory: 'CEDE', AllocatedAmount: 92000000 },
+          { AllocationID: 'BAL-3', ContractID: 'CNT-3', BudgetCategory: 'NRW', AllocatedAmount: 55000000 },
+          { AllocationID: 'BAL-4', ContractID: 'CNT-4', BudgetCategory: 'ENAGEY', AllocatedAmount: 36000000 }
+        ],
+        advancePayments: [
+          { PaymentID: 'ADV-1', ContractID: 'CNT-1', RefNumber: 'ADV/25/001', BillReceivedDate: '2025-03-10', Amount: 24325000, SentAccountsDate: '2025-03-12', SentHeadOfficeDate: '2025-03-18', SentMinistryDate: '', ActualPaymentDate: '2025-03-29', PaymentStatus: 'Paid', Remarks: '20% mobilization advance' },
+          { PaymentID: 'ADV-2', ContractID: 'CNT-3', RefNumber: 'ADV/25/009', BillReceivedDate: '2025-06-15', Amount: 11000000, SentAccountsDate: '2025-06-18', SentHeadOfficeDate: '', SentMinistryDate: '', ActualPaymentDate: '', PaymentStatus: 'Sent to Accounts', Remarks: 'Awaiting HO concurrence' }
+        ],
+        interimPayments: [
+          { PaymentID: 'IPC-1', ContractID: 'CNT-1', IPNumber: 'IP 01', BillReceivedDate: '2025-06-05', Amount: 28500000, SentAccountsDate: '2025-06-07', SentHeadOfficeDate: '2025-06-12', SentMinistryDate: '', ActualPaymentDate: '2025-06-25', PaymentStatus: 'Paid', Remarks: '' },
+          { PaymentID: 'IPC-2', ContractID: 'CNT-1', IPNumber: 'IP 02', BillReceivedDate: '2025-09-10', Amount: 34200000, SentAccountsDate: '2025-09-12', SentHeadOfficeDate: '2025-09-18', SentMinistryDate: '', ActualPaymentDate: '2025-10-03', PaymentStatus: 'Paid', Remarks: '' },
+          { PaymentID: 'IPC-3', ContractID: 'CNT-1', IPNumber: 'IP 03', BillReceivedDate: '2026-11-28', Amount: 19400000, SentAccountsDate: '2026-12-01', SentHeadOfficeDate: '', SentMinistryDate: '', ActualPaymentDate: '', PaymentStatus: 'Sent to Accounts', Remarks: 'Pending certification check' },
+          { PaymentID: 'IPC-4', ContractID: 'CNT-2', IPNumber: 'IP 01', BillReceivedDate: '2025-05-01', Amount: 41000000, SentAccountsDate: '2025-05-04', SentHeadOfficeDate: '2025-05-10', SentMinistryDate: '', ActualPaymentDate: '2025-05-24', PaymentStatus: 'Paid', Remarks: '' },
+          { PaymentID: 'IPC-5', ContractID: 'CNT-4', IPNumber: 'IP 01', BillReceivedDate: '2025-04-10', Amount: 34200000, SentAccountsDate: '2025-04-12', SentHeadOfficeDate: '2025-04-16', SentMinistryDate: '', ActualPaymentDate: '2025-05-01', PaymentStatus: 'Paid', Remarks: 'Final IPC' }
+        ],
+        variationOrders: [
+          { VOID: 'VO-1', ContractID: 'CNT-1', VONumber: 'VO-01', VODate: '2026-02-14', VOAmount: 8500000, VOCategory: 'Excess Work', ApprovalStatus: 'Approved', ApprovalDate: '2026-03-01', Remarks: 'Extra ducting at junction' },
+          { VOID: 'VO-2', ContractID: 'CNT-1', VONumber: 'VO-02', VODate: '2026-04-02', VOAmount: 2100000, VOCategory: 'Omission', ApprovalStatus: 'Approved', ApprovalDate: '2026-04-15', Remarks: 'Deleted road reinstatement stretch' }
+        ],
+        timeExtensions: [
+          { ExtensionID: 'TE-1', ContractID: 'CNT-1', ExtensionNumber: 'TE-01', RequestedDate: '2026-03-20', FromDate: '2026-05-01', ToDate: '2026-07-30', ExtensionDays: 90, Reason: 'Monsoon excavation hold', ApprovalStatus: 'Granted', ApprovalDate: '2026-04-18', ApprovalRef: 'NWSDB/EOT/26/11', Remarks: '' },
+          { ExtensionID: 'TE-2', ContractID: 'CNT-2', ExtensionNumber: 'TE-01', RequestedDate: '2025-12-20', FromDate: '2026-01-15', ToDate: '2026-04-15', ExtensionDays: 90, Reason: 'Steel plate import delay', ApprovalStatus: 'Pending', ApprovalDate: '', ApprovalRef: '', Remarks: 'Under review at Regional Office' }
+        ],
+        retentionPayments: [
+          { RetentionID: 'RET-1', ContractID: 'CNT-4', TotalRetentionAmount: 1800000, ReleasePercent: 50, PaymentAmount: 900000, DueDate: '2026-05-04', PaymentDate: '2026-05-12', Status: 'Paid', Remarks: '50% released on taking over' }
+        ],
+        grns: [
+          { GRNID: 'GRN-1', ContractID: 'CNT-1', GRNNumber: 'GRN/26/014', InvoiceNumber: 'INV-8821', InvoiceReceivedDate: '2026-11-20', GRNDate: '2026-11-26', GRNAmount: 6450000, GRNStatus: 'Completed', Remarks: 'HDPE fittings verified' },
+          { GRNID: 'GRN-2', ContractID: 'CNT-2', GRNNumber: 'GRN/26/022', InvoiceNumber: 'INV-9044', InvoiceReceivedDate: '2026-12-04', GRNDate: '', GRNAmount: 3120000, GRNStatus: 'Pending', Remarks: 'Awaiting store inspection' }
+        ]
+      };
+    }
+
+    function loadDemoStore() {
+      try {
+        const raw = localStorage.getItem(DEMO_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = createSeedData();
+      saveDemoStore(seed);
+      return seed;
+    }
+    function saveDemoStore(store) {
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+    function resetDemoData() {
+      const seed = createSeedData();
+      saveDemoStore(seed);
+      toast('Demo dataset restored to initial NWSDB records.', 'info');
+      loadAllData(false);
+    }
+
+    function computeAlertsLocal(store) {
+      const alerts = [];
+      const today = todayIso();
+      (store.contracts || []).forEach(c => {
+        const ec = enrichContractRaw(c, store);
+        if (c.ContractStatus !== 'Completed' && c.ContractStatus !== 'Terminated') {
+          if (ec.remDays < 0) {
+            alerts.push({ severity: 'CRITICAL', category: 'Overdue', message: `${c.ContractNumber} (${c.ContractName}) is OVERDUE by ${Math.abs(ec.remDays)} days${ec.pendingExt ? ' – TIME EXTENSION PENDING' : ''}.` });
+          } else if (ec.remDays <= 7) {
+            alerts.push({ severity: 'CRITICAL', category: 'Completion', message: `${c.ContractNumber} is due in ${ec.remDays} day(s).` });
+          } else if (ec.remDays <= (store.settings.compAlertDays || 30)) {
+            alerts.push({ severity: 'WARNING', category: 'Completion', message: `${c.ContractNumber} approaches completion in ${ec.remDays} days.` });
+          }
+        }
+        if (!(store.budgetAllocations || []).some(a => a.ContractID === c.ContractID)) {
+          alerts.push({ severity: 'INFO', category: 'Budget', message: `${c.ContractNumber} has no budget category allocation.` });
+        }
+      });
+      [...(store.advancePayments || []), ...(store.interimPayments || [])].forEach(p => {
+        if (p.PaymentStatus !== 'Paid' && p.BillReceivedDate) {
+          const age = diffDays(p.BillReceivedDate, today);
+          if (age >= (store.settings.payAlertDays || 14)) {
+            alerts.push({ severity: 'WARNING', category: 'Payment Delay', message: `Unpaid bill (${p.IPNumber || p.RefNumber}) pending for ${age} days at "${p.PaymentStatus}".` });
+          }
+        }
+      });
+      (store.grns || []).forEach(g => {
+        if (g.GRNStatus !== 'Completed' && g.InvoiceReceivedDate) {
+          const age = diffDays(g.InvoiceReceivedDate, today);
+          if (age >= (store.settings.grnAlertDays || 7)) {
+            alerts.push({ severity: 'WARNING', category: 'GRN Delay', message: `GRN ${g.GRNNumber} pending for ${age} days.` });
+          }
+        }
+      });
+      return alerts;
+    }
+
+    function runServer(fn, ...args) {
+      if (HAS_GAS) {
+        return new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(err => reject(new Error(err.message || err)))[fn](...args);
+        });
+      }
+      const store = loadDemoStore();
+      if (fn === 'getDashboardData') {
+        return Promise.resolve({
+          success: true,
+          user: STATE.user,
+          ...store,
+          alerts: computeAlertsLocal(store)
+        });
+      }
+      if (fn === 'saveContract') {
+        if (store.contracts.some(c => c.ContractNumber.toLowerCase() === String(args[0].ContractNumber).toLowerCase())) {
+          return Promise.resolve({ success: false, error: 'Duplicate Contract Number.' });
+        }
+        const rec = { ...args[0], ContractID: uid('CNT'), RevisedCompletionDate: args[0].OriginalCompletionDate };
+        store.contracts.push(rec);
+        saveDemoStore(store);
+        return Promise.resolve({ success: true, id: rec.ContractID });
+      }
+      if (fn === 'updateContract') {
+        const idx = store.contracts.findIndex(c => c.ContractID === args[0].ContractID);
+        if (idx >= 0) store.contracts[idx] = { ...store.contracts[idx], ...args[0] };
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveTimeExtension') {
+        const rec = { ...args[0], ExtensionID: uid('TE') };
+        store.timeExtensions.push(rec);
+        if (rec.ApprovalStatus === 'Granted') {
+          const c = store.contracts.find(x => x.ContractID === rec.ContractID);
+          if (c) { c.RevisedCompletionDate = rec.ToDate; c.ContractStatus = 'Time Extension Granted'; }
+        }
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveAdvancePayment') {
+        store.advancePayments.push({ ...args[0], PaymentID: uid('ADV') });
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveInterimPayment') {
+        const rec = { ...args[0], PaymentID: args[0].PaymentID || uid('IPC') };
+        const idx = store.interimPayments.findIndex(p => p.PaymentID === rec.PaymentID);
+        if (idx >= 0) store.interimPayments[idx] = rec; else store.interimPayments.push(rec);
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveVariationOrder') {
+        store.variationOrders.push({ ...args[0], VOID: uid('VO') });
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveRetentionPayment') {
+        store.retentionPayments.push({ ...args[0], RetentionID: uid('RET') });
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveBudget') {
+        const idx = store.budgetCategories.findIndex(b => b.CategoryCode === args[0].CategoryCode && String(b.FinancialYear) === String(args[0].FinancialYear));
+        const rec = { ...args[0], CategoryID: idx >= 0 ? store.budgetCategories[idx].CategoryID : uid('BC') };
+        if (idx >= 0) store.budgetCategories[idx] = rec; else store.budgetCategories.push(rec);
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveBudgetAllocation') {
+        store.budgetAllocations.push({ ...args[0], AllocationID: uid('BAL') });
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveGRN') {
+        if (store.grns.some(g => g.GRNNumber.toLowerCase() === String(args[0].GRNNumber).toLowerCase())) {
+          return Promise.resolve({ success: false, error: 'Duplicate GRN Number.' });
+        }
+        store.grns.push({ ...args[0], GRNID: uid('GRN') });
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'saveSettings') {
+        store.settings = { ...store.settings, ...args[0] };
+        saveDemoStore(store);
+        return Promise.resolve({ success: true });
+      }
+      if (fn === 'deleteRecord') {
+        const [sheet, id] = args;
+        const map = {
+          Contracts: ['contracts', 'ContractID'],
+          AdvancePayments: ['advancePayments', 'PaymentID'],
+          InterimPayments: ['interimPayments', 'PaymentID'],
+          VariationOrders: ['variationOrders', 'VOID'],
+          RetentionPayments: ['retentionPayments', 'RetentionID'],
+          GRN: ['grns', 'GRNID']
+        };
+        if (map[sheet]) {
+          const [key, pk] = map[sheet];
+          store[key] = store[key].filter(r => r[pk] !== id);
+          saveDemoStore(store);
+        }
+        return Promise.resolve({ success: true });
+      }
+      return Promise.resolve({ success: false, error: 'Unsupported action' });
+    }
+
+    function statusBadgeClass(st) {
+      const s = String(st || '').toUpperCase();
+      if (s.includes('COMPLETED') || s === 'PAID' || s === 'GRANTED' || s === 'APPROVED') return 'badge-green';
+      if (s.includes('OVERDUE') || s === 'REJECTED' || s === 'TERMINATED') return 'badge-red';
+      if (s.includes('PENDING') || s.includes('SUSPENDED')) return 'badge-purple';
+      if (s.includes('EXTENSION')) return 'badge-amber';
+      if (s === 'ONGOING' || s.includes('SENT')) return 'badge-blue';
+      return 'badge-grey';
+    }
+
+    function enrichContractRaw(c, store) {
+      const cid = c.ContractID;
+      const exts = (store.timeExtensions || []).filter(x => x.ContractID === cid);
+      const approvedExtDays = exts.filter(x => x.ApprovalStatus === 'Granted').reduce((s, x) => s + (parseInt(x.ExtensionDays) || 0), 0);
+      const pendingExt = exts.some(x => x.ApprovalStatus === 'Pending');
+      const vos = (store.variationOrders || []).filter(v => v.ContractID === cid);
+      const voAdd = vos.filter(v => v.ApprovalStatus === 'Approved' && v.VOCategory !== 'Omission').reduce((s, v) => s + (parseFloat(v.VOAmount) || 0), 0);
+      const voOmit = vos.filter(v => v.ApprovalStatus === 'Approved' && v.VOCategory === 'Omission').reduce((s, v) => s + (parseFloat(v.VOAmount) || 0), 0);
+      const awarded = parseFloat(c.TotalAwardedAmount) || 0;
+      const revisedAmt = awarded + voAdd - voOmit;
+      const advPaid = (store.advancePayments || []).filter(p => p.ContractID === cid && p.PaymentStatus === 'Paid').reduce((s, p) => s + (parseFloat(p.Amount) || 0), 0);
+      const ipPaid = (store.interimPayments || []).filter(p => p.ContractID === cid && p.PaymentStatus === 'Paid').reduce((s, p) => s + (parseFloat(p.Amount) || 0), 0);
+      const totalPaid = advPaid + ipPaid;
+      const finProg = revisedAmt > 0 ? Math.min(100, (totalPaid / revisedAmt) * 100) : 0;
+      const effComp = c.RevisedCompletionDate || c.OriginalCompletionDate;
+      const totalDur = Math.max(1, diffDays(c.AwardedDate, effComp));
+      const elapsed = Math.max(0, diffDays(c.AwardedDate, todayIso()));
+      const timeProg = Math.min(100, (elapsed / totalDur) * 100);
+      const remDays = diffDays(todayIso(), effComp);
+      let displayStatus = c.ContractStatus || 'Ongoing';
+      if (displayStatus !== 'Completed' && displayStatus !== 'Terminated' && remDays < 0) {
+        displayStatus = pendingExt ? 'OVERDUE – TIME EXTENSION PENDING' : 'Overdue';
+      }
+      return { ...c, approvedExtDays, pendingExt, voAdd, voOmit, revisedAmt, advPaid, ipPaid, totalPaid, finProg, effComp, timeProg, remDays, displayStatus };
+    }
+    const enrichContract = (c) => enrichContractRaw(c, STATE);
+
+    async function loadAllData(silent = false) {
+      if (silent && STATE.activeFormDirty) return;
+      if (!silent) showLoader('Synchronizing CPBMS data...');
+      try {
+        const res = await runServer('getDashboardData');
+        if (res && res.success) {
+          STATE.settings = Object.assign(STATE.settings, res.settings || {});
+          STATE.contracts = res.contracts || [];
+          STATE.advancePayments = res.advancePayments || [];
+          STATE.interimPayments = res.interimPayments || [];
+          STATE.variationOrders = res.variationOrders || [];
+          STATE.timeExtensions = res.timeExtensions || [];
+          STATE.retentionPayments = res.retentionPayments || [];
+          STATE.budgetCategories = res.budgetCategories || [];
+          STATE.budgetAllocations = res.budgetAllocations || [];
+          STATE.grns = res.grns || [];
+          STATE.alerts = res.alerts || [];
+          document.getElementById('backendModeBadge').textContent = HAS_GAS ? 'GOOGLE SHEETS LIVE' : 'DEMO / LOCAL';
+          applyUserRoleUI();
+          populateDropdowns();
+          renderAll();
+          document.getElementById('lastSyncTime').textContent = new Date().toLocaleTimeString('en-LK', { hour12: true });
+        }
+      } catch (e) {
+        toast('Sync error: ' + e.message, 'error');
+      } finally {
+        if (!silent) hideLoader();
+      }
+    }
+
+    function applyUserRoleUI() {
+      document.getElementById('currentUserEmail').textContent = STATE.user.email;
+      document.getElementById('demoRoleSwitcher').value = STATE.user.role;
+      const role = STATE.user.role;
+      document.querySelectorAll('[data-role="editor"]').forEach(el => {
+        el.style.display = (role === 'Administrator' || role === 'Editor') ? '' : 'none';
+      });
+      document.querySelectorAll('[data-role="admin"]').forEach(el => {
+        el.style.display = (role === 'Administrator') ? '' : 'none';
+      });
+      document.getElementById('setContingencies').value = STATE.settings.contingenciesRate;
+      document.getElementById('setVat').value = STATE.settings.vatRate;
+      document.getElementById('setSscl').value = STATE.settings.ssclRate;
+      document.getElementById('setPayAlertDays').value = STATE.settings.payAlertDays;
+      document.getElementById('setGrnAlertDays').value = STATE.settings.grnAlertDays;
+      document.getElementById('setCompAlertDays').value = STATE.settings.compAlertDays;
+    }
+
+    function populateDropdowns() {
+      const catSel = document.getElementById('cFilterBudget');
+      const curCat = catSel.value;
+      catSel.innerHTML = '<option value="">All Budget Categories</option>' +
+        STATE.budgetCategories.map(c => `<option value="${esc(c.CategoryCode)}">${esc(c.CategoryCode)}</option>`).join('');
+      catSel.value = curCat;
+
+      const paySel = document.getElementById('payContractSelect');
+      const curPay = paySel.value;
+      paySel.innerHTML = '<option value="">-- Select Contract --</option>' +
+        STATE.contracts.map(c => `<option value="${esc(c.ContractID)}">${esc(c.ContractNumber)} – ${esc(c.ContractName)}</option>`).join('');
+      paySel.value = curPay || (STATE.contracts[0] ? STATE.contracts[0].ContractID : '');
+
+      const grnSel = document.getElementById('grnFilterContract');
+      const curGrn = grnSel.value;
+      grnSel.innerHTML = '<option value="">All Contracts</option>' +
+        STATE.contracts.map(c => `<option value="${esc(c.ContractID)}">${esc(c.ContractNumber)}</option>`).join('');
+      grnSel.value = curGrn;
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderContractsTable();
+      onSelectPaymentContract();
+      renderBudgetSection();
+      renderGrnTable();
+      renderAlerts('ALL');
+    }
+
+    function renderDashboard() {
+      const ec = STATE.contracts.map(enrichContract);
+      const totAwarded = ec.reduce((s, c) => s + (parseFloat(c.TotalAwardedAmount) || 0), 0);
+      const totRevised = ec.reduce((s, c) => s + c.revisedAmt, 0);
+      const totBudget = STATE.budgetCategories.reduce((s, b) => s + (parseFloat(b.RevisedBudget) || 0), 0);
+      const totAdv = STATE.advancePayments.reduce((s, p) => s + (parseFloat(p.Amount) || 0), 0);
+      const totIpc = STATE.interimPayments.reduce((s, p) => s + (parseFloat(p.Amount) || 0), 0);
+      const totPaid = ec.reduce((s, c) => s + c.totalPaid, 0);
+      const totOut = Math.max(0, (totAdv + totIpc) - totPaid);
+      const totVo = ec.reduce((s, c) => s + (c.voAdd - c.voOmit), 0);
+      const totRet = STATE.retentionPayments.reduce((s, r) => s + (parseFloat(r.TotalRetentionAmount) || 0), 0);
+      const totGrn = STATE.grns.reduce((s, g) => s + (parseFloat(g.GRNAmount) || 0), 0);
+
+      document.getElementById('dashKpis').innerHTML = [
+        ['Total Contracts', ec.length, 'navy', 'Active & Completed'],
+        ['Original Awarded', LKR(totAwarded), 'teal', 'Initial + Taxes/Cont.'],
+        ['Revised Contract Value', LKR(totRevised), 'blue', 'Awarded + Net VOs'],
+        ['Total Budget Allocation', LKR(totBudget), 'navy', `${STATE.budgetCategories.length} categories`],
+        ['Total Advance Payments', LKR(totAdv), 'purple', `${STATE.advancePayments.length} records`],
+        ['Total Interim Payments', LKR(totIpc), 'blue', `${STATE.interimPayments.length} certified IPs`],
+        ['Total Actual Paid', LKR(totPaid), 'green', 'Disbursed to date'],
+        ['Outstanding Payments', LKR(totOut), 'amber', 'Certified unpaid'],
+        ['Net Approved VOs', LKR(totVo), 'purple', 'Additions - Omissions'],
+        ['Total Retention', LKR(totRet), 'teal', 'Retention tracked'],
+        ['Total GRN Amount', LKR(totGrn), 'blue', `${STATE.grns.length} GRNs`],
+        ['Remaining Budget', LKR(totBudget - totPaid), totBudget - totPaid < 0 ? 'red' : 'green', 'Budget - Actual Paid']
+      ].map(([l, v, c, s]) => `<div class="kpi-card ${c}"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join('');
+
+      const counts = {
+        all: ec.length,
+        notStarted: ec.filter(c => c.ContractStatus === 'Not Started').length,
+        ongoing: ec.filter(c => c.displayStatus === 'Ongoing').length,
+        completed: ec.filter(c => c.ContractStatus === 'Completed').length,
+        overdue: ec.filter(c => c.displayStatus.toUpperCase().includes('OVERDUE')).length,
+        pendingExt: ec.filter(c => c.pendingExt).length,
+        approvedExt: ec.filter(c => c.approvedExtDays > 0).length,
+        suspended: ec.filter(c => c.ContractStatus === 'Suspended').length
+      };
+      document.getElementById('dashStatusStrip').innerHTML = [
+        ['Total', counts.all, ''],
+        ['Not Started', counts.notStarted, 'Not Started'],
+        ['Ongoing', counts.ongoing, 'Ongoing'],
+        ['Completed', counts.completed, 'Completed'],
+        ['Overdue', counts.overdue, 'Overdue'],
+        ['Pending TE', counts.pendingExt, ''],
+        ['Approved TE', counts.approvedExt, 'Time Extension Granted'],
+        ['Suspended', counts.suspended, 'Suspended']
+      ].map(([lbl, num, f]) => `<div class="stat-pill-card" onclick="jumpToContracts('${f}')"><span>${lbl}</span><span class="num">${num}</span></div>`).join('');
+
+      renderBudgetCardsInto('dashBudgetCards');
+      renderCharts(ec);
+      renderDashboardTable();
+    }
+
+    function jumpToContracts(status) {
+      navigateTo('contracts');
+      document.getElementById('cFilterStatus').value = status;
+      renderContractsTable();
+    }
+
+    function renderBudgetCardsInto(containerId) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = STATE.budgetCategories.map(b => {
+        const allocs = STATE.budgetAllocations.filter(a => a.BudgetCategory === b.CategoryCode);
+        const committed = allocs.reduce((s, a) => s + (parseFloat(a.AllocatedAmount) || 0), 0);
+        const paid = allocs.reduce((s, a) => {
+          const found = STATE.contracts.find(x => x.ContractID === a.ContractID);
+          return s + (found ? enrichContract(found).totalPaid : 0);
+        }, 0);
+        const revised = parseFloat(b.RevisedBudget) || 0;
+        const rem = revised - paid;
+        const pct = revised > 0 ? (paid / revised) * 100 : 0;
+        let barCls = 'prog-green', badgeCls = 'badge-green';
+        if (pct > 100) { barCls = 'prog-red'; badgeCls = 'badge-red'; }
+        else if (pct >= 90) { barCls = 'prog-orange'; badgeCls = 'badge-orange'; }
+        else if (pct >= 75) { barCls = 'prog-amber'; badgeCls = 'badge-amber'; }
+
+        return `<div class="budget-card" onclick="filterByBudgetCard('${esc(b.CategoryCode)}')">
+          <div class="budget-card-head">
+            <span class="budget-code">${esc(b.CategoryCode)}</span>
+            <span class="badge ${badgeCls}">${pct.toFixed(1)}%</span>
+          </div>
+          <div class="budget-row"><span>Allocation</span><span>${LKR(revised)}</span></div>
+          <div class="budget-row"><span>Committed</span><span>${LKR(committed)}</span></div>
+          <div class="budget-row"><span>Paid</span><span>${LKR(paid)}</span></div>
+          <div class="budget-row"><span>Remaining</span><span>${LKR(rem)}</span></div>
+          <div class="budget-row"><span>Contracts</span><span>${allocs.length}</span></div>
+          <div class="prog-wrap"><div class="prog-bar ${barCls}" style="width:${Math.min(100, pct)}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterByBudgetCard(code) {
+      navigateTo('contracts');
+      document.getElementById('cFilterBudget').value = code;
+      renderContractsTable();
+    }
+
+    function renderDashboardTable() {
+      const q = (document.getElementById('dashSearch').value || '').toLowerCase();
+      const rows = STATE.contracts.map(enrichContract).filter(c =>
+        !q || `${c.ContractNumber} ${c.ContractName} ${c.ContractorName}`.toLowerCase().includes(q)
+      );
+      document.getElementById('dashContractTbody').innerHTML = rows.map(c => `
+        <tr class="${c.displayStatus.toUpperCase().includes('OVERDUE') ? 'row-overdue' : ''}">
+          <td><strong>${esc(c.ContractNumber)}</strong></td>
+          <td>${esc(c.ContractName)}</td>
+          <td>${esc(c.ContractorName)}</td>
+          <td class="text-right">${LKR(c.revisedAmt)}</td>
+          <td class="text-right">${LKR(c.totalPaid)}</td>
+          <td style="min-width:125px">${c.finProg.toFixed(1)}%<div class="prog-wrap"><div class="prog-bar prog-teal" style="width:${c.finProg}%"></div></div></td>
+          <td style="min-width:125px">${c.timeProg.toFixed(1)}%<div class="prog-wrap"><div class="prog-bar ${c.remDays < 0 ? 'prog-red' : 'prog-blue'}" style="width:${c.timeProg}%"></div></div></td>
+          <td>${fmtDate(c.effComp)}</td>
+          <td><span class="badge ${statusBadgeClass(c.displayStatus)}">${esc(c.displayStatus)}</span></td>
+        </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px">No contracts found.</td></tr>';
+    }
+
+    function renderBarChartSVG(elId, labels, values, colors, maxOverride) {
+      const el = document.getElementById(elId);
+      if (!labels.length) { el.innerHTML = '<span style="color:var(--text-muted)">No data available</span>'; return; }
+      const max = maxOverride || Math.max(1, ...values);
+      const W = 440, H = 200, padL = 46, padB = 34, padT = 16, padR = 12;
+      const bw = Math.max(14, Math.min(44, ((W - padL - padR) / labels.length) - 8));
+      const step = (W - padL - padR) / labels.length;
+      let bars = '';
+      labels.forEach((lbl, i) => {
+        const h = ((values[i] || 0) / max) * (H - padT - padB);
+        const x = padL + i * step + (step - bw) / 2;
+        const y = H - padB - h;
+        const col = Array.isArray(colors) ? colors[i % colors.length] : colors;
+        bars += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h)}" rx="3" fill="${col}"><title>${esc(lbl)}: ${LKR(values[i])}</title></rect>`;
+        bars += `<text x="${x + bw/2}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="currentColor">${esc(String(lbl).slice(0, 9))}</text>`;
+      });
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:200px;color:var(--text-muted)">
+        <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="currentColor" opacity="0.3"/>
+        <text x="${padL-4}" y="${padT+8}" text-anchor="end" font-size="9" fill="currentColor">${max > 1000 ? (max/1e6).toFixed(0)+'M' : max}</text>
+        <text x="${padL-4}" y="${H-padB}" text-anchor="end" font-size="9" fill="currentColor">0</text>
+        ${bars}
+      </svg>`;
+    }
+
+    function renderCharts(ec) {
+      renderBarChartSVG('chartBudget', STATE.budgetCategories.map(b => b.CategoryCode), STATE.budgetCategories.map(b => parseFloat(b.RevisedBudget) || 0), '#0d9488');
+      const stMap = {};
+      ec.forEach(c => { stMap[c.displayStatus] = (stMap[c.displayStatus] || 0) + 1; });
+      const sLabels = Object.keys(stMap), sVals = Object.values(stMap);
+      renderBarChartSVG('chartStatus', sLabels, sVals, ['#1d4ed8','#16a34a','#dc2626','#d97706','#7c3aed'], Math.max(1, ...sVals));
+      const mMap = {};
+      [...STATE.advancePayments, ...STATE.interimPayments].forEach(p => {
+        if (p.ActualPaymentDate) {
+          const m = String(p.ActualPaymentDate).slice(0, 7);
+          mMap[m] = (mMap[m] || 0) + (parseFloat(p.Amount) || 0);
+        }
+      });
+      const mLabels = Object.keys(mMap).sort().slice(-6);
+      renderBarChartSVG('chartMonthlyPay', mLabels, mLabels.map(m => mMap[m]), '#0b2545');
+      renderBarChartSVG('chartOrigRev', ec.map(c => c.ContractNumber.split('/').pop()), ec.map(c => c.revisedAmt), '#2563eb');
+    }
+
+    function sortContracts(key) {
+      if (STATE.sortKey === key) STATE.sortAsc = !STATE.sortAsc;
+      else { STATE.sortKey = key; STATE.sortAsc = true; }
+      renderContractsTable();
+    }
+    function resetContractFilters() {
+      document.getElementById('cSearch').value = '';
+      document.getElementById('cFilterStatus').value = '';
+      document.getElementById('cFilterBudget').value = '';
+      STATE.page = 1;
+      renderContractsTable();
+    }
+    function renderContractsTable() {
+      const q = (document.getElementById('cSearch').value || '').toLowerCase();
+      const st = document.getElementById('cFilterStatus').value;
+      const bc = document.getElementById('cFilterBudget').value;
+      let list = STATE.contracts.map(enrichContract).filter(c => {
+        if (q && !`${c.ContractNumber} ${c.ContractName} ${c.ContractorName}`.toLowerCase().includes(q)) return false;
+        if (st && !c.displayStatus.toLowerCase().includes(st.toLowerCase())) return false;
+        if (bc && !STATE.budgetAllocations.some(a => a.ContractID === c.ContractID && a.BudgetCategory === bc)) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        const av = a[STATE.sortKey] ?? '', bv = b[STATE.sortKey] ?? '';
+        return STATE.sortAsc ? String(av).localeCompare(String(bv), undefined, { numeric: true }) : String(bv).localeCompare(String(av), undefined, { numeric: true });
+      });
+      const totalPages = Math.max(1, Math.ceil(list.length / STATE.pageSize));
+      STATE.page = Math.min(STATE.page, totalPages);
+      const pageRows = list.slice((STATE.page - 1) * STATE.pageSize, STATE.page * STATE.pageSize);
+      const canEdit = STATE.user.role === 'Administrator' || STATE.user.role === 'Editor';
+
+      document.getElementById('contractsTbody').innerHTML = pageRows.map(c => `
+        <tr class="${c.displayStatus.toUpperCase().includes('OVERDUE') ? 'row-overdue' : ''}">
+          <td><strong>${esc(c.ContractNumber)}</strong></td>
+          <td>${esc(c.ContractName)}</td>
+          <td>${esc(c.ContractorName)}</td>
+          <td class="text-right">${LKR(c.TotalAwardedAmount)}</td>
+          <td class="text-right">${LKR(c.revisedAmt)}</td>
+          <td>${fmtDate(c.effComp)}</td>
+          <td><span class="badge ${statusBadgeClass(c.displayStatus)}">${esc(c.displayStatus)}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-outline btn-sm" onclick="openContractModal('${esc(c.ContractID)}', true)">View</button>
+            ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="openContractModal('${esc(c.ContractID)}', false)">Edit</button>` : ''}
+            ${STATE.user.role === 'Administrator' ? `<button class="btn btn-danger btn-sm" onclick="confirmDelete('Contracts','${esc(c.ContractID)}','${esc(c.ContractNumber)}')">Del</button>` : ''}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">No matching contracts.</td></tr>';
+
+      document.getElementById('contractsPagination').innerHTML = `
+        <span>Showing ${pageRows.length} of ${list.length} contracts</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="STATE.page=Math.max(1,STATE.page-1);renderContractsTable()">Prev</button>
+          <span>Page ${STATE.page}/${totalPages}</span>
+          <button class="btn btn-outline btn-sm" onclick="STATE.page=Math.min(${totalPages},STATE.page+1);renderContractsTable()">Next</button>
+        </div>`;
+    }
+
+    function openContractModal(id = null, readOnly = false) {
+      const c = id ? STATE.contracts.find(x => x.ContractID === id) || {} : {
+        ContractPeriodUnit: 'Months', ContractStatus: 'Ongoing',
+        ContingenciesIncluded: 'Not Include', VATIncluded: 'Not Include', SSCLIncluded: 'Not Include'
+      };
+      STATE.activeFormDirty = true;
+      const dis = readOnly ? 'disabled' : '';
+      document.getElementById('modalTitle').textContent = id ? (readOnly ? 'Contract Details' : 'Edit Contract') : 'Add New Contract';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="contractForm" class="form-grid" onsubmit="handleSaveContract(event)">
+          <input type="hidden" id="cf_id" value="${esc(c.ContractID || '')}" />
+          <div class="form-section-title">1. Basic Contract Information</div>
+          <div class="form-group full"><label>Name of the Contract <span class="req">*</span></label><input id="cf_name" required ${dis} value="${esc(c.ContractName || '')}" /></div>
+          <div class="form-group"><label>Contract Number <span class="req">*</span></label><input id="cf_num" required ${dis} value="${esc(c.ContractNumber || '')}" /></div>
+          <div class="form-group"><label>Contractor Name <span class="req">*</span></label><input id="cf_contractor" required ${dis} value="${esc(c.ContractorName || '')}" /></div>
+          <div class="form-group"><label>Awarded Date <span class="req">*</span></label><input type="date" id="cf_award" required ${dis} value="${fmtDate(c.AwardedDate) === '-' ? '' : fmtDate(c.AwardedDate)}" /></div>
+          <div class="form-group"><label>Contract Period</label><input type="number" id="cf_period" ${dis} value="${esc(c.ContractPeriod || '')}" /></div>
+          <div class="form-group"><label>Period Unit</label><select id="cf_unit" ${dis}><option ${c.ContractPeriodUnit==='Days'?'selected':''}>Days</option><option ${c.ContractPeriodUnit!=='Days'?'selected':''}>Months</option></select></div>
+          <div class="form-group"><label>Original Completion Date <span class="req">*</span></label><input type="date" id="cf_orig_comp" required ${dis} value="${fmtDate(c.OriginalCompletionDate) === '-' ? '' : fmtDate(c.OriginalCompletionDate)}" /></div>
+          <div class="form-group"><label>Actual Completion Date</label><input type="date" id="cf_act_comp" ${dis} value="${fmtDate(c.ActualCompletionDate) === '-' ? '' : fmtDate(c.ActualCompletionDate)}" /></div>
+          <div class="form-group"><label>Retention Period (Months)</label><input type="number" id="cf_ret_period" ${dis} value="${esc(c.RetentionPeriod || '12')}" /></div>
+          <div class="form-group"><label>Physical Progress (%)</label><input type="number" step="0.1" max="100" min="0" id="cf_phys" ${dis} value="${esc(c.PhysicalProgress || '0')}" /></div>
+          <div class="form-group"><label>Contract Status</label><select id="cf_status" ${dis}>
+            ${['Not Started','Ongoing','Completed','Time Extension Granted','Overdue','Suspended','Terminated'].map(s => `<option ${c.ContractStatus===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+
+          <div class="form-section-title">2. Awarded Amount &amp; Tax Calculation (Preventing Double Counting)</div>
+          <div class="form-group"><label>Initial Contract Amount (LKR) <span class="req">*</span></label><input type="number" step="0.01" min="0" id="cf_init" required ${dis} value="${esc(c.InitialContractAmount || 0)}" oninput="calcContractTotals()" /></div>
+          <div class="form-group"><label>Provisional Sum (LKR)</label><input type="number" step="0.01" min="0" id="cf_prov" ${dis} value="${esc(c.ProvisionalSum || 0)}" oninput="calcContractTotals()" /></div>
+          <div class="form-group"><label>Contingencies (${STATE.settings.contingenciesRate}%)</label><select id="cf_cont_inc" ${dis} onchange="calcContractTotals()"><option ${c.ContingenciesIncluded==='Include'?'selected':''}>Include</option><option ${c.ContingenciesIncluded!=='Include'?'selected':''}>Not Include</option></select></div>
+          <div class="form-group"><label>VAT (${STATE.settings.vatRate}%)</label><select id="cf_vat_inc" ${dis} onchange="calcContractTotals()"><option ${c.VATIncluded==='Include'?'selected':''}>Include</option><option ${c.VATIncluded!=='Include'?'selected':''}>Not Include</option></select></div>
+          <div class="form-group"><label>SSCL (${STATE.settings.ssclRate}%)</label><select id="cf_sscl_inc" ${dis} onchange="calcContractTotals()"><option ${c.SSCLIncluded==='Include'?'selected':''}>Include</option><option ${c.SSCLIncluded!=='Include'?'selected':''}>Not Include</option></select></div>
+          <div class="breakdown-box" id="contractCalcBox"></div>
+        </form>
+        ${id ? `<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Time Extensions</strong>
+            ${!readOnly ? `<button class="btn btn-outline btn-sm" type="button" onclick="openTeModal('${esc(id)}')">+ Add Time Extension</button>` : ''}
+          </div>
+          <div id="teListBox"></div>
+        </div>` : ''}
+      `;
+      document.getElementById('modalFooter').innerHTML = readOnly
+        ? `<button class="btn btn-outline" onclick="closeModal()">Close</button>`
+        : `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('contractForm').requestSubmit()">Save Contract</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+      calcContractTotals();
+      if (id) renderTeList(id);
+    }
+
+    function calcContractTotals() {
+      const init = parseFloat(document.getElementById('cf_init')?.value) || 0;
+      const prov = parseFloat(document.getElementById('cf_prov')?.value) || 0;
+      const base = init + prov;
+      const cInc = document.getElementById('cf_cont_inc')?.value === 'Include';
+      const vInc = document.getElementById('cf_vat_inc')?.value === 'Include';
+      const sInc = document.getElementById('cf_sscl_inc')?.value === 'Include';
+      const cont = cInc ? 0 : base * ((parseFloat(STATE.settings.contingenciesRate) || 10) / 100);
+      const sub = base + cont;
+      const sscl = sInc ? 0 : sub * ((parseFloat(STATE.settings.ssclRate) || 2.5) / 100);
+      const vat = vInc ? 0 : (sub + sscl) * ((parseFloat(STATE.settings.vatRate) || 18) / 100);
+      const total = sub + sscl + vat;
+      const box = document.getElementById('contractCalcBox');
+      if (box) {
+        box.innerHTML = `
+          <div class="bd-item"><span>Base (Initial + Prov.)</span><strong>${LKR(base)}</strong></div>
+          <div class="bd-item"><span>Added Contingencies</span><strong>${cInc ? 'Included' : LKR(cont)}</strong></div>
+          <div class="bd-item"><span>Added SSCL</span><strong>${sInc ? 'Included' : LKR(sscl)}</strong></div>
+          <div class="bd-item"><span>Added VAT</span><strong>${vInc ? 'Included' : LKR(vat)}</strong></div>
+          <div class="bd-item"><span>Total Awarded Amount</span><strong style="color:var(--teal-dark)">${LKR(total)}</strong></div>`;
+      }
+      return { init, prov, cont, sscl, vat, total };
+    }
+
+    async function handleSaveContract(e) {
+      e.preventDefault();
+      const calc = calcContractTotals();
+      const payload = {
+        ContractID: document.getElementById('cf_id').value,
+        ContractName: document.getElementById('cf_name').value.trim(),
+        ContractNumber: document.getElementById('cf_num').value.trim(),
+        ContractorName: document.getElementById('cf_contractor').value.trim(),
+        AwardedDate: document.getElementById('cf_award').value,
+        ContractPeriod: document.getElementById('cf_period').value,
+        ContractPeriodUnit: document.getElementById('cf_unit').value,
+        OriginalCompletionDate: document.getElementById('cf_orig_comp').value,
+        ActualCompletionDate: document.getElementById('cf_act_comp').value,
+        RetentionPeriod: document.getElementById('cf_ret_period').value,
+        PhysicalProgress: document.getElementById('cf_phys').value || 0,
+        ContractStatus: document.getElementById('cf_status').value,
+        InitialContractAmount: calc.init, ProvisionalSum: calc.prov,
+        ContingenciesIncluded: document.getElementById('cf_cont_inc').value,
+        SSCLIncluded: document.getElementById('cf_sscl_inc').value,
+        VATIncluded: document.getElementById('cf_vat_inc').value,
+        TotalAwardedAmount: calc.total
+      };
+      if (payload.OriginalCompletionDate < payload.AwardedDate) {
+        toast('Completion date cannot be before awarded date.', 'error'); return;
+      }
+      showLoader('Saving contract...');
+      try {
+        const res = await runServer(payload.ContractID ? 'updateContract' : 'saveContract', payload);
+        if (res.success) { toast('Contract saved!', 'success'); closeModal(); await loadAllData(); }
+        else toast(res.error || 'Save failed.', 'error');
+      } catch (err) { toast(err.message, 'error'); } finally { hideLoader(); }
+    }
+
+    function renderTeList(cid) {
+      const te = STATE.timeExtensions.filter(x => x.ContractID === cid);
+      document.getElementById('teListBox').innerHTML = te.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Ext No.</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead><tbody>` +
+          te.map(x => `<tr><td>${esc(x.ExtensionNumber)}</td><td>${fmtDate(x.FromDate)}</td><td>${fmtDate(x.ToDate)}</td><td>${esc(x.ExtensionDays)}</td><td>${esc(x.Reason)}</td><td><span class="badge ${statusBadgeClass(x.ApprovalStatus)}">${esc(x.ApprovalStatus)}</span></td></tr>`).join('') +
+          `</tbody></table></div>`
+        : '<p style="color:var(--text-muted);font-size:12px">No time extensions recorded.</p>';
+    }
+
+    function openTeModal(cid) {
+      document.getElementById('modalTitle').textContent = 'Add Time Extension';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="teForm" class="form-grid" onsubmit="handleSaveTe(event, '${esc(cid)}')">
+          <div class="form-group"><label>Extension Number <span class="req">*</span></label><input id="te_num" required placeholder="TE-02" /></div>
+          <div class="form-group"><label>From Date <span class="req">*</span></label><input type="date" id="te_from" required /></div>
+          <div class="form-group"><label>To Date <span class="req">*</span></label><input type="date" id="te_to" required /></div>
+          <div class="form-group"><label>Approval Status</label><select id="te_status"><option>Pending</option><option>Granted</option><option>Rejected</option></select></div>
+          <div class="form-group full"><label>Reason</label><textarea id="te_reason"></textarea></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('teForm').requestSubmit()">Save Extension</button>`;
+    }
+
+    async function handleSaveTe(e, cid) {
+      e.preventDefault();
+      const from = document.getElementById('te_from').value, to = document.getElementById('te_to').value;
+      if (to < from) { toast('End date cannot precede start date.', 'error'); return; }
+      const res = await runServer('saveTimeExtension', {
+        ContractID: cid, ExtensionNumber: document.getElementById('te_num').value.trim(),
+        FromDate: from, ToDate: to, ExtensionDays: diffDays(from, to),
+        ApprovalStatus: document.getElementById('te_status').value, Reason: document.getElementById('te_reason').value.trim()
+      });
+      if (res.success) { toast('Time extension saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function switchPayTab(tab, btn) {
+      document.querySelectorAll('#sec-payments .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#sec-payments .tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('paytab-' + tab).classList.add('active');
+    }
+
+    function onSelectPaymentContract() {
+      const cid = document.getElementById('payContractSelect').value;
+      if (!cid) return;
+      const c = enrichContract(STATE.contracts.find(x => x.ContractID === cid) || {});
+      document.getElementById('paySummaryBar').innerHTML = `
+        <div class="kpi-card navy"><div class="kpi-label">Revised Contract Value</div><div class="kpi-val">${LKR(c.revisedAmt)}</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Advance Paid</div><div class="kpi-val">${LKR(c.advPaid)}</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Interim Paid</div><div class="kpi-val">${LKR(c.ipPaid)}</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Financial Progress</div><div class="kpi-val">${c.finProg.toFixed(1)}%</div></div>`;
+
+      const adv = STATE.advancePayments.filter(p => p.ContractID === cid);
+      document.getElementById('advTbody').innerHTML = adv.map(p => `
+        <tr><td>${esc(p.RefNumber)}</td><td>${fmtDate(p.BillReceivedDate)}</td><td class="text-right">${LKR(p.Amount)}</td>
+        <td>${fmtDate(p.SentAccountsDate)}</td><td>${fmtDate(p.SentHeadOfficeDate)}</td><td>${fmtDate(p.SentMinistryDate)}</td>
+        <td>${fmtDate(p.ActualPaymentDate)}</td><td>${diffDays(p.BillReceivedDate, p.ActualPaymentDate || todayIso())} d</td>
+        <td><span class="badge ${statusBadgeClass(p.PaymentStatus)}">${esc(p.PaymentStatus)}</span></td>
+        <td><button class="btn btn-danger btn-sm" data-role="admin" onclick="confirmDelete('AdvancePayments','${esc(p.PaymentID)}','${esc(p.RefNumber)}')">Del</button></td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--text-muted)">No advance payments.</td></tr>';
+
+      const ipcs = STATE.interimPayments.filter(p => p.ContractID === cid);
+      const canEdit = STATE.user.role === 'Administrator' || STATE.user.role === 'Editor';
+      let ipcHtml = '';
+      for (let i = 1; i <= 25; i++) {
+        const ipNo = 'IP ' + String(i).padStart(2, '0');
+        const rec = ipcs.find(p => p.IPNumber === ipNo);
+        const days = rec && rec.BillReceivedDate ? diffDays(rec.BillReceivedDate, rec.ActualPaymentDate || todayIso()) : 0;
+        ipcHtml += `<tr>
+          <td><strong>${ipNo}</strong></td>
+          <td>${rec ? fmtDate(rec.BillReceivedDate) : '-'}</td>
+          <td class="text-right">${rec ? LKR(rec.Amount) : '-'}</td>
+          <td>${rec ? fmtDate(rec.SentAccountsDate) : '-'}</td>
+          <td>${rec ? fmtDate(rec.SentHeadOfficeDate) : '-'}</td>
+          <td>${rec ? fmtDate(rec.SentMinistryDate) : '-'}</td>
+          <td>${rec ? fmtDate(rec.ActualPaymentDate) : '-'}</td>
+          <td>${rec ? days + ' d' : '-'}</td>
+          <td>${rec ? `<span class="badge ${statusBadgeClass(rec.PaymentStatus)}">${esc(rec.PaymentStatus)}</span>` : '<span class="badge badge-grey">Empty</span>'}</td>
+          <td>${canEdit ? `<button class="btn btn-outline btn-sm" onclick="openIpcModal('${esc(cid)}','${ipNo}')">${rec ? 'Edit' : 'Add'}</button>` : ''}</td>
+        </tr>`;
+      }
+      document.getElementById('ipcTbody').innerHTML = ipcHtml;
+
+      const vos = STATE.variationOrders.filter(v => v.ContractID === cid);
+      document.getElementById('voTotalsText').textContent = `Approved Additions: ${LKR(c.voAdd)} | Approved Omissions: ${LKR(c.voOmit)} | Net VO: ${LKR(c.voAdd - c.voOmit)}`;
+      document.getElementById('voTbody').innerHTML = vos.map(v => `
+        <tr><td>${esc(v.VONumber)}</td><td>${fmtDate(v.VODate)}</td><td>${esc(v.VOCategory)}</td>
+        <td class="text-right">${LKR(v.VOAmount)}</td><td><span class="badge ${statusBadgeClass(v.ApprovalStatus)}">${esc(v.ApprovalStatus)}</span></td>
+        <td>${fmtDate(v.ApprovalDate)}</td><td>${esc(v.Remarks)}</td>
+        <td><button class="btn btn-danger btn-sm" data-role="admin" onclick="confirmDelete('VariationOrders','${esc(v.VOID)}','${esc(v.VONumber)}')">Del</button></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No variation orders.</td></tr>';
+
+      const rets = STATE.retentionPayments.filter(r => r.ContractID === cid);
+      const totRel = rets.filter(r => r.Status === 'Paid').reduce((s, r) => s + (parseFloat(r.PaymentAmount) || 0), 0);
+      document.getElementById('retTotalsText').textContent = `Total Released: ${LKR(totRel)}`;
+      document.getElementById('retTbody').innerHTML = rets.map(r => `
+        <tr><td>${LKR(r.TotalRetentionAmount)}</td><td>${esc(r.ReleasePercent)}%</td><td class="text-right">${LKR(r.PaymentAmount)}</td>
+        <td>${fmtDate(r.DueDate)}</td><td>${fmtDate(r.PaymentDate)}</td>
+        <td><span class="badge ${statusBadgeClass(r.Status)}">${esc(r.Status)}</span></td><td>${esc(r.Remarks)}</td>
+        <td><button class="btn btn-danger btn-sm" data-role="admin" onclick="confirmDelete('RetentionPayments','${esc(r.RetentionID)}','Retention')">Del</button></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No retention records.</td></tr>';
+      applyUserRoleUI();
+    }
+
+    function openAdvanceModal() {
+      const cid = document.getElementById('payContractSelect').value;
+      STATE.activeFormDirty = true;
+      document.getElementById('modalTitle').textContent = 'Add Advance Payment';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="advForm" class="form-grid" onsubmit="handleSaveAdv(event, '${esc(cid)}')">
+          <div class="form-group"><label>Reference Number <span class="req">*</span></label><input id="ap_ref" required /></div>
+          <div class="form-group"><label>Amount (LKR) <span class="req">*</span></label><input type="number" step="0.01" min="0" id="ap_amt" required /></div>
+          <div class="form-group"><label>Bill Received Date <span class="req">*</span></label><input type="date" id="ap_rec" required /></div>
+          <div class="form-group"><label>Sent to Accounts</label><input type="date" id="ap_acc" /></div>
+          <div class="form-group"><label>Actual Payment Date</label><input type="date" id="ap_paid" /></div>
+          <div class="form-group"><label>Payment Status</label><select id="ap_status">
+            <option>Bill Received</option><option>Sent to Accounts</option><option>Sent to Head Office</option>
+            <option>Sent to Ministry</option><option>Under Processing</option><option>Paid</option><option>Returned</option><option>Pending</option>
+          </select></div>
+          <div class="form-group full"><label>Remarks</label><textarea id="ap_rem"></textarea></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('advForm').requestSubmit()">Save Payment</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveAdv(e, cid) {
+      e.preventDefault();
+      const res = await runServer('saveAdvancePayment', {
+        ContractID: cid, RefNumber: document.getElementById('ap_ref').value.trim(),
+        Amount: parseFloat(document.getElementById('ap_amt').value) || 0,
+        BillReceivedDate: document.getElementById('ap_rec').value,
+        SentAccountsDate: document.getElementById('ap_acc').value,
+        ActualPaymentDate: document.getElementById('ap_paid').value,
+        PaymentStatus: document.getElementById('ap_status').value,
+        Remarks: document.getElementById('ap_rem').value.trim()
+      });
+      if (res.success) { toast('Advance payment saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function openIpcModal(cid, ipNo) {
+      const rec = STATE.interimPayments.find(p => p.ContractID === cid && p.IPNumber === ipNo) || {};
+      STATE.activeFormDirty = true;
+      document.getElementById('modalTitle').textContent = `${ipNo} – Interim Payment Certificate`;
+      document.getElementById('modalBody').innerHTML = `
+        <form id="ipcForm" class="form-grid" onsubmit="handleSaveIpc(event, '${esc(cid)}', '${esc(ipNo)}')">
+          <input type="hidden" id="ip_id" value="${esc(rec.PaymentID || '')}" />
+          <div class="form-group"><label>Amount (LKR) <span class="req">*</span></label><input type="number" step="0.01" min="0" id="ip_amt" required value="${esc(rec.Amount || '')}" /></div>
+          <div class="form-group"><label>Bill Received Date <span class="req">*</span></label><input type="date" id="ip_rec" required value="${fmtDate(rec.BillReceivedDate)==='-'?'':fmtDate(rec.BillReceivedDate)}" /></div>
+          <div class="form-group"><label>Sent to Accounts</label><input type="date" id="ip_acc" value="${fmtDate(rec.SentAccountsDate)==='-'?'':fmtDate(rec.SentAccountsDate)}" /></div>
+          <div class="form-group"><label>Actual Payment Date</label><input type="date" id="ip_paid" value="${fmtDate(rec.ActualPaymentDate)==='-'?'':fmtDate(rec.ActualPaymentDate)}" /></div>
+          <div class="form-group"><label>Payment Status</label><select id="ip_status">
+            ${['Bill Received','Sent to Accounts','Sent to Head Office','Sent to Ministry','Under Processing','Paid','Returned','Pending'].map(s => `<option ${rec.PaymentStatus===s?'selected':''}>${s}</option>`).join('')}
+          </select></div>
+          <div class="form-group full"><label>Remarks</label><textarea id="ip_rem">${esc(rec.Remarks || '')}</textarea></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('ipcForm').requestSubmit()">Save ${ipNo}</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveIpc(e, cid, ipNo) {
+      e.preventDefault();
+      const res = await runServer('saveInterimPayment', {
+        PaymentID: document.getElementById('ip_id').value, ContractID: cid, IPNumber: ipNo,
+        Amount: parseFloat(document.getElementById('ip_amt').value) || 0,
+        BillReceivedDate: document.getElementById('ip_rec').value,
+        SentAccountsDate: document.getElementById('ip_acc').value,
+        ActualPaymentDate: document.getElementById('ip_paid').value,
+        PaymentStatus: document.getElementById('ip_status').value,
+        Remarks: document.getElementById('ip_rem').value.trim()
+      });
+      if (res.success) { toast(ipNo + ' saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function openVoModal() {
+      const cid = document.getElementById('payContractSelect').value;
+      STATE.activeFormDirty = true;
+      document.getElementById('modalTitle').textContent = 'Add Variation Order (VO)';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="voForm" class="form-grid" onsubmit="handleSaveVo(event, '${esc(cid)}')">
+          <div class="form-group"><label>VO Number <span class="req">*</span></label><input id="vo_num" required /></div>
+          <div class="form-group"><label>VO Date <span class="req">*</span></label><input type="date" id="vo_date" required value="${todayIso()}" /></div>
+          <div class="form-group"><label>VO Category</label><select id="vo_cat"><option>Excess Work</option><option>Omission</option><option>SSR</option><option>Provisional Sum</option><option>Other</option></select></div>
+          <div class="form-group"><label>Amount (LKR) <span class="req">*</span></label><input type="number" step="0.01" min="0" id="vo_amt" required /></div>
+          <div class="form-group"><label>Approval Status</label><select id="vo_status"><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+          <div class="form-group full"><label>Remarks</label><textarea id="vo_rem"></textarea></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('voForm').requestSubmit()">Save VO</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveVo(e, cid) {
+      e.preventDefault();
+      const res = await runServer('saveVariationOrder', {
+        ContractID: cid, VONumber: document.getElementById('vo_num').value.trim(),
+        VODate: document.getElementById('vo_date').value, VOCategory: document.getElementById('vo_cat').value,
+        VOAmount: parseFloat(document.getElementById('vo_amt').value) || 0,
+        ApprovalStatus: document.getElementById('vo_status').value, Remarks: document.getElementById('vo_rem').value.trim()
+      });
+      if (res.success) { toast('VO saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function openRetentionModal() {
+      const cid = document.getElementById('payContractSelect').value;
+      STATE.activeFormDirty = true;
+      document.getElementById('modalTitle').textContent = 'Add Retention Release';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="retForm" class="form-grid" onsubmit="handleSaveRet(event, '${esc(cid)}')">
+          <div class="form-group"><label>Total Retention (LKR)</label><input type="number" step="0.01" min="0" id="rt_tot" required /></div>
+          <div class="form-group"><label>Release %</label><input type="number" step="0.1" id="rt_pct" value="50" /></div>
+          <div class="form-group"><label>Payment Amount (LKR)</label><input type="number" step="0.01" min="0" id="rt_amt" required /></div>
+          <div class="form-group"><label>Due Date</label><input type="date" id="rt_due" /></div>
+          <div class="form-group"><label>Payment Date</label><input type="date" id="rt_paid" /></div>
+          <div class="form-group"><label>Status</label><select id="rt_status"><option>Pending</option><option>Paid</option><option>Overdue</option></select></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('retForm').requestSubmit()">Save Retention</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveRet(e, cid) {
+      e.preventDefault();
+      const res = await runServer('saveRetentionPayment', {
+        ContractID: cid, TotalRetentionAmount: parseFloat(document.getElementById('rt_tot').value) || 0,
+        ReleasePercent: parseFloat(document.getElementById('rt_pct').value) || 0,
+        PaymentAmount: parseFloat(document.getElementById('rt_amt').value) || 0,
+        DueDate: document.getElementById('rt_due').value, PaymentDate: document.getElementById('rt_paid').value,
+        Status: document.getElementById('rt_status').value
+      });
+      if (res.success) { toast('Retention saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function renderBudgetSection() {
+      renderBudgetCardsInto('budgetSectionCards');
+      document.getElementById('budgetTbody').innerHTML = STATE.budgetCategories.map(b => {
+        const allocs = STATE.budgetAllocations.filter(a => a.BudgetCategory === b.CategoryCode);
+        const committed = allocs.reduce((s, a) => s + (parseFloat(a.AllocatedAmount) || 0), 0);
+        const paid = allocs.reduce((s, a) => {
+          const found = STATE.contracts.find(x => x.ContractID === a.ContractID);
+          return s + (found ? enrichContract(found).totalPaid : 0);
+        }, 0);
+        const rev = parseFloat(b.RevisedBudget) || 0;
+        const pct = rev > 0 ? (paid / rev) * 100 : 0;
+        return `<tr><td>${esc(b.FinancialYear)}</td><td><strong>${esc(b.CategoryCode)}</strong></td><td>${esc(b.ReferenceNumber || '-')}</td>
+          <td class="text-right">${LKR(b.TotalAllocatedBudget)}</td><td class="text-right">${LKR(b.AdditionalAllocation)}</td>
+          <td class="text-right">${LKR(rev)}</td><td class="text-right">${LKR(committed)}</td><td class="text-right">${LKR(paid)}</td>
+          <td class="text-right">${LKR(rev - paid)}</td><td>${pct.toFixed(1)}%</td></tr>`;
+      }).join('');
+    }
+
+    function openBudgetModal() {
+      document.getElementById('modalTitle').textContent = 'Register / Update Budget Allocation';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="budForm" class="form-grid" onsubmit="handleSaveBudget(event)">
+          <div class="form-group"><label>Financial Year</label><input id="bf_fy" required value="2026" /></div>
+          <div class="form-group"><label>Category</label><select id="bf_cat">${STATE.budgetCategories.map(c => `<option>${esc(c.CategoryCode)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Total Allocated (LKR)</label><input type="number" step="0.01" min="0" id="bf_tot" required /></div>
+          <div class="form-group"><label>Additional (LKR)</label><input type="number" step="0.01" min="0" id="bf_add" value="0" /></div>
+          <div class="form-group"><label>Ref No.</label><input id="bf_ref" /></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('budForm').requestSubmit()">Save Budget</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveBudget(e) {
+      e.preventDefault();
+      const tot = parseFloat(document.getElementById('bf_tot').value) || 0;
+      const add = parseFloat(document.getElementById('bf_add').value) || 0;
+      const res = await runServer('saveBudget', {
+        FinancialYear: document.getElementById('bf_fy').value.trim(), CategoryCode: document.getElementById('bf_cat').value,
+        TotalAllocatedBudget: tot, AdditionalAllocation: add, RevisedBudget: tot + add,
+        ReferenceNumber: document.getElementById('bf_ref').value.trim()
+      });
+      if (res.success) { toast('Budget updated!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function openAllocationModal() {
+      document.getElementById('modalTitle').textContent = 'Allocate Budget to Contract';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="allocForm" class="form-grid" onsubmit="handleSaveAllocation(event)">
+          <div class="form-group full"><label>Contract</label><select id="al_cid">${STATE.contracts.map(c => `<option value="${esc(c.ContractID)}">${esc(c.ContractNumber)} – ${esc(c.ContractName)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Category</label><select id="al_cat">${STATE.budgetCategories.map(c => `<option>${esc(c.CategoryCode)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Allocated Amount (LKR)</label><input type="number" step="0.01" min="0" id="al_amt" required /></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('allocForm').requestSubmit()">Save Allocation</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveAllocation(e) {
+      e.preventDefault();
+      const res = await runServer('saveBudgetAllocation', {
+        ContractID: document.getElementById('al_cid').value, BudgetCategory: document.getElementById('al_cat').value,
+        AllocatedAmount: parseFloat(document.getElementById('al_amt').value) || 0
+      });
+      if (res.success) { toast('Allocation saved!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function openCategoryModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Budget Category';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="catForm" class="form-grid" onsubmit="handleSaveCategory(event)">
+          <div class="form-group"><label>Category Code</label><input id="nc_code" required placeholder="e.g. CAPEX" /></div>
+          <div class="form-group"><label>Financial Year</label><input id="nc_fy" value="2026" /></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('catForm').requestSubmit()">Create</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveCategory(e) {
+      e.preventDefault();
+      const res = await runServer('saveBudget', {
+        CategoryCode: document.getElementById('nc_code').value.trim().toUpperCase(),
+        FinancialYear: document.getElementById('nc_fy').value.trim(),
+        TotalAllocatedBudget: 0, AdditionalAllocation: 0, RevisedBudget: 0
+      });
+      if (res.success) { toast('Category created!', 'success'); closeModal(); await loadAllData(); }
+    }
+
+    function renderGrnTable() {
+      const q = (document.getElementById('grnSearch').value || '').toLowerCase();
+      const cf = document.getElementById('grnFilterContract').value;
+      const rows = STATE.grns.filter(g => {
+        if (cf && g.ContractID !== cf) return false;
+        const c = STATE.contracts.find(x => x.ContractID === g.ContractID) || {};
+        return !q || `${g.GRNNumber} ${g.InvoiceNumber} ${c.ContractNumber}`.toLowerCase().includes(q);
+      });
+      const totAmt = rows.reduce((s, g) => s + (parseFloat(g.GRNAmount) || 0), 0);
+      const pending = rows.filter(g => g.GRNStatus !== 'Completed').length;
+      const avgDays = rows.length ? rows.reduce((s, g) => s + diffDays(g.InvoiceReceivedDate, g.GRNDate || todayIso()), 0) / rows.length : 0;
+
+      document.getElementById('grnKpis').innerHTML = `
+        <div class="kpi-card navy"><div class="kpi-label">Total GRNs</div><div class="kpi-val">${rows.length}</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Total GRN Amount</div><div class="kpi-val">${LKR(totAmt)}</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Pending GRNs</div><div class="kpi-val">${pending}</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Avg Processing Days</div><div class="kpi-val">${avgDays.toFixed(1)} d</div></div>`;
+
+      document.getElementById('grnTbody').innerHTML = rows.map(g => {
+        const c = STATE.contracts.find(x => x.ContractID === g.ContractID) || {};
+        return `<tr><td>${esc(c.ContractNumber || g.ContractID)}</td><td><strong>${esc(g.GRNNumber)}</strong></td>
+          <td>${esc(g.InvoiceNumber)}</td><td>${fmtDate(g.InvoiceReceivedDate)}</td><td>${fmtDate(g.GRNDate)}</td>
+          <td>${diffDays(g.InvoiceReceivedDate, g.GRNDate || todayIso())} d</td>
+          <td class="text-right">${LKR(g.GRNAmount)}</td><td><span class="badge ${statusBadgeClass(g.GRNStatus)}">${esc(g.GRNStatus)}</span></td>
+          <td><button class="btn btn-danger btn-sm" data-role="admin" onclick="confirmDelete('GRN','${esc(g.GRNID)}','${esc(g.GRNNumber)}')">Del</button></td></tr>`;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No GRN records.</td></tr>';
+      applyUserRoleUI();
+    }
+
+    function openGrnModal() {
+      document.getElementById('modalTitle').textContent = 'Add GRN';
+      document.getElementById('modalBody').innerHTML = `
+        <form id="grnForm" class="form-grid" onsubmit="handleSaveGrn(event)">
+          <div class="form-group full"><label>Contract</label><select id="grn_cid">${STATE.contracts.map(c => `<option value="${esc(c.ContractID)}">${esc(c.ContractNumber)} – ${esc(c.ContractName)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>GRN Number</label><input id="grn_num" required /></div>
+          <div class="form-group"><label>Invoice Number</label><input id="grn_inv" required /></div>
+          <div class="form-group"><label>Invoice Received</label><input type="date" id="grn_inv_d" required value="${todayIso()}" /></div>
+          <div class="form-group"><label>GRN Date</label><input type="date" id="grn_d" /></div>
+          <div class="form-group"><label>Amount (LKR)</label><input type="number" step="0.01" min="0" id="grn_amt" required /></div>
+          <div class="form-group"><label>Status</label><select id="grn_status"><option>Pending</option><option>Completed</option></select></div>
+        </form>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="document.getElementById('grnForm').requestSubmit()">Save GRN</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    async function handleSaveGrn(e) {
+      e.preventDefault();
+      const res = await runServer('saveGRN', {
+        ContractID: document.getElementById('grn_cid').value, GRNNumber: document.getElementById('grn_num').value.trim(),
+        InvoiceNumber: document.getElementById('grn_inv').value.trim(), InvoiceReceivedDate: document.getElementById('grn_inv_d').value,
+        GRNDate: document.getElementById('grn_d').value, GRNAmount: parseFloat(document.getElementById('grn_amt').value) || 0,
+        GRNStatus: document.getElementById('grn_status').value
+      });
+      if (res.success) { toast('GRN saved!', 'success'); closeModal(); await loadAllData(); }
+      else toast(res.error, 'error');
+    }
+
+    function filterAlerts(lvl) { renderAlerts(lvl); }
+    function renderAlerts(lvl) {
+      const badge = document.getElementById('alertBadge');
+      const critCount = STATE.alerts.filter(a => a.severity === 'CRITICAL').length;
+      badge.textContent = critCount;
+      badge.style.display = critCount > 0 ? 'inline-block' : 'none';
+      const list = STATE.alerts.filter(a => lvl === 'ALL' || a.severity === lvl);
+      document.getElementById('alertsList').innerHTML = list.map(a => `
+        <div class="alert-item alert-${a.severity.toLowerCase()}">
+          <div><strong>[${esc(a.category)}]</strong> ${esc(a.message)}</div>
+          <span class="badge ${a.severity==='CRITICAL'?'badge-red':a.severity==='WARNING'?'badge-amber':'badge-blue'}">${esc(a.severity)}</span>
+        </div>`).join('') || '<p style="color:var(--text-muted)">No alerts in this category.</p>';
+    }
+
+    function generateReport() {
+      const type = document.getElementById('reportTypeSelect').value;
+      const prep = document.getElementById('reportPreparedBy').value || STATE.user.email;
+      const ec = STATE.contracts.map(enrichContract);
+      let headers = [], rows = [], title = '';
+      if (type === 'overdue_contracts') {
+        title = 'Overdue Contracts Report';
+        headers = ['Contract No.','Contract Name','Contractor','Completion Date','Overdue Days','Status'];
+        rows = ec.filter(c => c.remDays < 0 && c.ContractStatus !== 'Completed').map(c => [c.ContractNumber, c.ContractName, c.ContractorName, fmtDate(c.effComp), Math.abs(c.remDays), c.displayStatus]);
+      } else if (type === 'approaching_completion') {
+        title = 'Contracts Approaching Completion (30 Days)';
+        headers = ['Contract No.','Contract Name','Contractor','Completion Date','Days Remaining'];
+        rows = ec.filter(c => c.remDays >= 0 && c.remDays <= 30 && c.ContractStatus !== 'Completed').map(c => [c.ContractNumber, c.ContractName, c.ContractorName, fmtDate(c.effComp), c.remDays]);
+      } else if (type === 'budget_utilization') {
+        title = 'Budget Utilization Report';
+        headers = ['FY','Category','Revised Budget','Remarks'];
+        rows = STATE.budgetCategories.map(b => [b.FinancialYear, b.CategoryCode, LKR(b.RevisedBudget), b.Remarks || '']);
+      } else if (type === 'grn_summary') {
+        title = 'GRN Summary Report';
+        headers = ['GRN No.','Invoice No.','Invoice Received','GRN Date','Amount','Status'];
+        rows = STATE.grns.map(g => [g.GRNNumber, g.InvoiceNumber, fmtDate(g.InvoiceReceivedDate), fmtDate(g.GRNDate), LKR(g.GRNAmount), g.GRNStatus]);
+      } else {
+        title = 'All Contracts Financial & Time Progress Report';
+        headers = ['Contract No.','Contract Name','Contractor','Awarded Amount','Revised Amount','Paid Amount','Fin. %','Time %','Status'];
+        rows = ec.map(c => [c.ContractNumber, c.ContractName, c.ContractorName, LKR(c.TotalAwardedAmount), LKR(c.revisedAmt), LKR(c.totalPaid), c.finProg.toFixed(1)+'%', c.timeProg.toFixed(1)+'%', c.displayStatus]);
+      }
+      STATE.lastReportHeaders = headers; STATE.lastReportRows = rows; STATE.lastReportTitle = title;
+      document.getElementById('printMeta').textContent = `${title} | Generated: ${new Date().toLocaleString('en-LK')} | Prepared by: ${prep}`;
+      document.getElementById('reportOutput').innerHTML = `
+        <div style="margin-bottom:8px"><strong>${esc(title)}</strong> — Prepared by: ${esc(prep)}</div>
+        <div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map(cell => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${headers.length}" style="text-align:center">No records.</td></tr>`}</tbody></table></div>`;
+    }
+
+    function exportReportCsv() {
+      if (!STATE.lastReportHeaders.length) generateReport();
+      const csv = [STATE.lastReportHeaders, ...STATE.lastReportRows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `${(STATE.lastReportTitle || 'NWSDB_Report').replace(/\s+/g, '_')}.csv`;
+      a.click();
+    }
+    function printReport() { if (!STATE.lastReportHeaders.length) generateReport(); window.print(); }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const res = await runServer('saveSettings', {
+        contingenciesRate: parseFloat(document.getElementById('setContingencies').value) || 10,
+        vatRate: parseFloat(document.getElementById('setVat').value) || 18,
+        ssclRate: parseFloat(document.getElementById('setSscl').value) || 2.5,
+        payAlertDays: parseInt(document.getElementById('setPayAlertDays').value) || 14,
+        grnAlertDays: parseInt(document.getElementById('setGrnAlertDays').value) || 7,
+        compAlertDays: parseInt(document.getElementById('setCompAlertDays').value) || 30
+      });
+      if (res.success) { toast('Settings saved!', 'success'); await loadAllData(); }
+    }
+
+    function confirmDelete(sheetName, recordId, label) {
+      document.getElementById('modalTitle').textContent = 'Confirm Deletion';
+      document.getElementById('modalBody').innerHTML = `<p>Delete <strong>${esc(label)}</strong> from <strong>${esc(sheetName)}</strong>?</p>`;
+      document.getElementById('modalFooter').innerHTML = `<button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="executeDelete('${esc(sheetName)}','${esc(recordId)}')">Delete</button>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    async function executeDelete(sheetName, recordId) {
+      const res = await runServer('deleteRecord', sheetName, recordId);
+      if (res.success) { toast('Record deleted.', 'success'); closeModal(); await loadAllData(); }
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); STATE.activeFormDirty = false; }
+
+    function navigateTo(section) {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === section));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + section));
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    }
+    document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => navigateTo(item.dataset.section)));
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      if (window.innerWidth <= 900) document.getElementById('sidebar').classList.toggle('mobile-open');
+      else { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainArea').classList.toggle('expanded'); }
+    });
+    document.getElementById('manualRefreshBtn').addEventListener('click', () => loadAllData(false));
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    document.getElementById('demoRoleSwitcher').addEventListener('change', (e) => {
+      STATE.user.role = e.target.value;
+      applyUserRoleUI();
+      renderContractsTable();
+      onSelectPaymentContract();
+      renderGrnTable();
+      toast('Switched role view to ' + STATE.user.role, 'info');
+    });
+
+    function tickClock() {
+      document.getElementById('liveClock').textContent = new Date().toLocaleString('en-LK', {
+        timeZone: 'Asia/Colombo', weekday: 'short', year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    setInterval(tickClock, 1000); tickClock();
+    setInterval(() => loadAllData(true), 45000);
+    window.addEventListener('DOMContentLoaded', () => loadAllData(false));
+  </script>
+</body>
+</html>
